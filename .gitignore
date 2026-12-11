@@ -1,0 +1,35 @@
+# Dependencies used only to rebuild the font subset
+node_modules/
+package-lock.json
+__pycache__/
+*.pyc
+
+# Operating system files
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+Desktop.ini
+
+# Editor and tool settings, which can contain local paths
+.idea/
+.vscode/
+.claude/
+.cursor/
+*.swp
+*.swo
+*~
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+
+# Logs and scratch files
+*.log
+tmp/
+.tmp/

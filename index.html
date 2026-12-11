@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- This policy stops the page from sending data anywhere (connect-src 'none') and from loading any third-party resource. blob: is only for showing the image the user picked. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F4F5F1">
+  <title>Chameleon Hue: get a color palette from an image</title>
+  <meta name="description" content="Drop, paste or choose an image and get its main colors as HEX, RGB or HSL values. The image is read in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
+  <script src="palette.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <p class="wordmark" data-i18n="wordmark">Chameleon Hue</p>
+      <div class="lang" id="lang">
+        <button class="lang-button" id="lang-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list">
+          <span class="sr-only" id="lang-label">Language</span>
+          <span id="lang-current">English</span>
+        </button>
+        <ul class="lang-list" id="lang-list" role="listbox" tabindex="-1" aria-labelledby="lang-label" hidden></ul>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="headline" data-i18n="headline">Drop an image, get its palette</h1>
+      <p class="lede" data-i18n="lede">Drag in, paste or choose an image, and the page extracts its main colors.</p>
+
+      <div class="stage">
+        <div class="drop is-empty" id="drop">
+          <div class="drop-empty" id="drop-empty">
+            <p class="drop-hint" id="drop-hint" data-i18n="dropHint">Drop an image here</p>
+            <div class="drop-actions">
+              <button class="btn btn-solid" id="choose" type="button" data-i18n="choose">Choose an image</button>
+              <button class="btn btn-quiet" id="example" type="button" data-i18n="example">Use the example image</button>
+            </div>
+          </div>
+          <canvas class="view" id="view" role="img" aria-label="Image. Click a point to pick its color." hidden></canvas>
+          <input class="sr-only" id="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+        </div>
+
+        <svg class="chameleon" id="chameleon" viewBox="0 0 360 250" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="body-clip">
+              <path d="M100 150 C98 112 146 84 196 90 C232 94 254 114 256 140 C252 166 216 180 172 180 C136 180 104 174 100 150 Z"/>
+            </clipPath>
+          </defs>
+          <path class="branch" d="M8 214 C80 204 250 222 352 204"/>
+          <path class="branch twig" d="M72 210 C62 196 52 190 38 188"/>
+          <path class="outline tail-line" d="M112 152 C78 150 46 160 40 186 C35 210 62 224 78 208 C90 196 80 180 66 184 C58 187 58 197 64 199"/>
+          <path class="part tail" data-part="2" d="M112 152 C78 150 46 160 40 186 C35 210 62 224 78 208 C90 196 80 180 66 184 C58 187 58 197 64 199"/>
+          <path class="outline leg-line" d="M140 168 C130 182 126 194 132 211 M214 164 C226 178 232 190 226 209"/>
+          <path class="part leg" data-part="3" d="M140 168 C130 182 126 194 132 211 M214 164 C226 178 232 190 226 209"/>
+          <path class="part body" data-part="0" d="M100 150 C98 112 146 84 196 90 C232 94 254 114 256 140 C252 166 216 180 172 180 C136 180 104 174 100 150 Z"/>
+          <g clip-path="url(#body-clip)">
+            <path class="part stripe" data-part="4" d="M134 78 C124 110 124 150 136 188 L152 188 C140 150 140 110 150 78 Z M168 78 C158 110 158 150 170 188 L186 188 C174 150 174 110 184 78 Z M202 78 C192 110 192 150 204 188 L220 188 C208 150 208 110 218 78 Z"/>
+          </g>
+          <path class="edge" d="M100 150 C98 112 146 84 196 90 C232 94 254 114 256 140 C252 166 216 180 172 180 C136 180 104 174 100 150 Z"/>
+          <path class="part head" data-part="1" d="M236 108 C242 90 256 74 270 66 C276 86 296 102 316 124 C318 134 308 142 294 144 C276 148 258 152 246 148 C238 138 234 124 236 108 Z"/>
+          <path class="mouth" d="M314 127 C298 134 282 136 268 134"/>
+          <circle class="part eye" data-part="5" cx="278" cy="108" r="15"/>
+          <circle class="eye-white" cx="279" cy="108" r="8"/>
+          <circle class="pupil" cx="281" cy="108" r="3.8"/>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <div class="choice" role="radiogroup" aria-labelledby="count-label">
+          <span class="choice-label" id="count-label" data-i18n="countLabel">Colors</span>
+          <label class="pill"><input type="radio" name="count" value="3"><span>3</span></label>
+          <label class="pill"><input type="radio" name="count" value="4"><span>4</span></label>
+          <label class="pill"><input type="radio" name="count" value="5"><span>5</span></label>
+          <label class="pill"><input type="radio" name="count" value="6" checked><span>6</span></label>
+          <label class="pill"><input type="radio" name="count" value="7"><span>7</span></label>
+          <label class="pill"><input type="radio" name="count" value="8"><span>8</span></label>
+        </div>
+        <div class="choice" role="radiogroup" aria-labelledby="format-label">
+          <span class="choice-label" id="format-label" data-i18n="formatLabel">Format</span>
+          <label class="pill"><input type="radio" name="format" value="hex" checked><span>HEX</span></label>
+          <label class="pill"><input type="radio" name="format" value="rgb"><span>RGB</span></label>
+          <label class="pill"><input type="radio" name="format" value="hsl"><span>HSL</span></label>
+        </div>
+      </div>
+
+      <ul class="swatches" id="swatches"></ul>
+
+      <div class="after">
+        <button class="btn btn-line" id="copy-all" type="button" data-i18n="copyAll" hidden>Copy all</button>
+        <button class="btn btn-quiet" id="remove" type="button" data-i18n="remove" hidden>Remove the image</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+
+      <noscript><p class="status">JavaScript is required.</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <a href="https://github.com/Dongss/chameleon-hue" rel="noopener noreferrer" data-i18n="source">Source</a>
+    </footer>
+  </div>
+</body>
+</html>

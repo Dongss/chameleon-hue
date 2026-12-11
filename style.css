@@ -1,0 +1,646 @@
+/* Chameleon Hue */
+
+@font-face {
+  font-family: "WenKai Pad";
+  src: url("fonts/wenkai-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "WenKai Pad";
+  src: url("fonts/wenkai-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f4f5f1;
+  --paper: #fcfcfa;
+  --ink: #1e2a24;
+  --ink-soft: rgba(30, 42, 36, 0.7);
+  --ink-faint: rgba(30, 42, 36, 0.34);
+  --soft: #e2eadb;
+  --accent: #2f8f5b;
+  --branch: #6b5140;
+
+  --kai: "WenKai Pad", "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, "Noto Serif CJK SC", serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--kai);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+}
+
+/* ---------- header ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.lang {
+  position: relative;
+  flex: none;
+}
+
+.lang-button {
+  position: relative;
+  appearance: none;
+  margin: 0;
+  padding: 0.2rem 1.25rem 0.2rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-button::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.lang-button:hover,
+.lang-button[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.lang-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.lang-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  max-height: min(70vh, 34rem);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(12, 59, 67, 0.14);
+  outline: 0;
+}
+
+.lang-list[hidden] {
+  display: none;
+}
+
+.lang.align-left .lang-list {
+  right: auto;
+  left: 0;
+}
+
+.lang-list li {
+  position: relative;
+  padding: 0.3rem 1rem 0.3rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lang-list li.is-active {
+  background: var(--soft);
+}
+
+/* check mark in front of the current language */
+.lang-list li[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 5px;
+  height: 10px;
+  margin-top: -7px;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+/* ---------- headline ---------- */
+
+.headline {
+  margin: 3.5rem 0 0;
+  font-weight: 700;
+  max-width: 20em;
+  font-size: clamp(1.875rem, 4.6vw, 3rem);
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  word-break: auto-phrase; /* break Japanese at phrase boundaries */
+}
+
+.lede {
+  margin: 1.125rem 0 0;
+  max-width: 40em;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+
+/* ---------- image and chameleon ---------- */
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 2.25rem;
+}
+
+.drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  border-radius: 18px;
+}
+
+.drop.is-empty {
+  border: 2px dashed var(--ink-faint);
+  background: var(--paper);
+}
+
+.drop.is-over {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+
+.drop-empty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.drop:not(.is-empty) .drop-empty {
+  display: none;
+}
+
+.drop-hint {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.drop-hint.is-error {
+  color: #a3352c;
+}
+
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.125rem;
+}
+
+.view {
+  display: block;
+  max-width: 100%;
+  max-height: 440px;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  cursor: crosshair;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+/* The chameleon wears the palette: each part takes one of the colors. */
+.chameleon {
+  --c0: #7db36a;
+  --c1: #5e9e63;
+  --c2: #4f8f6b;
+  --c3: #3f7f5e;
+  --c4: #b9d77e;
+  --c5: #f0c24b;
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.chameleon .part {
+  transition: fill 0.7s ease, stroke 0.7s ease;
+}
+
+.chameleon.has-palette .part {
+  cursor: pointer;
+}
+
+.chameleon .branch {
+  fill: none;
+  stroke: var(--branch);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.chameleon .twig {
+  stroke-width: 6;
+}
+
+.chameleon .outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chameleon .tail-line {
+  stroke-width: 19;
+}
+
+.chameleon .tail {
+  fill: none;
+  stroke: var(--c2);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chameleon .leg-line {
+  stroke-width: 16;
+}
+
+.chameleon .leg {
+  fill: none;
+  stroke: var(--c3);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chameleon .body {
+  fill: var(--c0);
+}
+
+.chameleon .stripe {
+  fill: var(--c4);
+}
+
+.chameleon .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.chameleon .head {
+  fill: var(--c1);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chameleon .mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.chameleon .eye {
+  fill: var(--c5);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.chameleon .eye-white {
+  fill: #fff;
+  pointer-events: none;
+}
+
+.chameleon .pupil {
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+/* ---------- options ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-top: 2.25rem;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.choice-label {
+  margin-right: 0.5rem;
+}
+
+.pill {
+  position: relative;
+  cursor: pointer;
+}
+
+.pill input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill span {
+  display: block;
+  padding: 0.2rem 0.95rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill input:checked + span {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pill input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- palette ---------- */
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches:empty {
+  display: none;
+}
+
+.swatch {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  width: 100%;
+  height: 7rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid rgba(30, 42, 36, 0.16);
+  border-radius: 14px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swatch.is-light {
+  color: var(--ink);
+}
+
+.swatch:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.swatch-tag {
+  font-family: var(--kai);
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+/* the color picked by clicking a point of the image */
+.swatch.is-picked {
+  border: 2px solid var(--ink);
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+}
+
+.status {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.btn-solid {
+  padding: 0.5rem 1.3rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-solid:hover:not(:disabled) {
+  background: #111a15;
+}
+
+.btn-quiet {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.btn-line {
+  padding: 0.5rem 1.2rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+}
+
+.btn-line:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.btn[hidden] {
+  display: none;
+}
+
+/* ---------- footer ---------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-top: 5rem;
+  padding-top: 1.125rem;
+  border-top: 1.5px solid var(--ink-faint);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.foot a:hover {
+  color: var(--ink);
+}
+
+.foot a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  .page {
+    padding: 1.125rem 1.125rem 2.5rem;
+  }
+
+  .headline {
+    margin-top: 2.5rem;
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .drop {
+    min-height: 220px;
+  }
+
+  .chameleon {
+    max-width: 320px;
+  }
+
+  .choice-label {
+    flex-basis: 100%;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+
+  .swatch {
+    height: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chameleon .part {
+    transition: none;
+  }
+}
